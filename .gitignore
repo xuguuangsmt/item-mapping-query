@@ -1,0 +1,20 @@
+﻿# 新老品号映射关系查询项目
+
+# 数据文件
+*.xlsx
+*.csv
+
+# 日志文件
+*.log
+
+# 环境文件
+.env
+
+# IDE文件
+.vscode/
+.idea/
+
+# 操作系统文件
+Thumbs.db
+ehthumbs.db
+.DS_Store

@@ -1,0 +1,805 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用友系统未补录信息总查询平台（含差异数查询-最终版）</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/font-awesome.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+    <link rel="stylesheet" href="laydate/theme/default/laydate.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif; }
+        body { background-color: #f0f2f5; padding: 20px; background-image: radial-gradient(circle at top left, rgba(66, 153, 225, 0.05) 0%, rgba(155, 89, 182, 0.05) 100%); min-height: 100vh; }
+        .main-title { margin: 0 0 30px 0; padding: 15px 20px; background: linear-gradient(135deg, #4299e1, #9b59b6); color: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(66, 153, 225, 0.2); position: relative; overflow: hidden; }
+        .main-title::after { content: ""; position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; transform: translate(50%, -50%); }
+        .main-title h2 { font-size: 24px; font-weight: 600; position: relative; z-index: 1; }
+        .main-title small { font-size: 14px; opacity: 0.9; margin-left: 15px; }
+        .biz-tab { margin-bottom: 25px; border-bottom: 1px solid #e5e9f2; display: flex; flex-wrap: wrap; gap: 5px; }
+        .biz-tab .tab-item { display: inline-flex; align-items: center; padding: 12px 30px; font-size: 16px; color: #4a5568; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; transition: all 0.3s ease; border-radius: 8px 8px 0 0; }
+        .biz-tab .tab-item i { margin-right: 8px; font-size: 18px; }
+        .biz-tab .tab-item.active { color: #4299e1; border-bottom-color: #4299e1; background-color: #fff; box-shadow: 0 -2px 8px rgba(66, 153, 225, 0.1); font-weight: 500; }
+        .biz-tab .tab-item:hover:not(.active) { color: #4299e1; background-color: #f7fafc; transform: translateY(-2px); }
+        .common-query-panel { background: linear-gradient(180deg, #fff, #fafdff); padding: 25px 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); margin-bottom: 25px; border: 1px solid #e8f4f8; }
+        .form-control { border: 1px solid #dee2e6; border-radius: 8px !important; padding: 8px 15px; transition: all 0.3s ease; box-shadow: none !important; }
+        .form-control:focus { border-color: #4299e1; box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1) !important; }
+        .form-group { margin-bottom: 15px !important; }
+        .form-group label { color: #2d3748; font-weight: 500; margin-right: 10px; }
+        .btn { border-radius: 8px !important; padding: 8px 20px; font-weight: 500; transition: all 0.2s ease; border: none !important; }
+        .btn-primary { background: linear-gradient(135deg, #4299e1, #38b2ac) !important; box-shadow: 0 4px 10px rgba(66, 153, 225, 0.2); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(66, 153, 225, 0.3); }
+        .btn-default { background: linear-gradient(135deg, #f8f9fa, #e9ecef) !important; color: #4a5568 !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+        .btn-default:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+        .btn-export { background: linear-gradient(135deg, #48bb78, #38a169) !important; box-shadow: 0 4px 10px rgba(72, 187, 120, 0.2); }
+        .btn-export:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(72, 187, 120, 0.3); }
+        .common-data-panel { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border: 1px solid #f0f4f8; }
+        #dataTable { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03); margin-top: 20px; }
+        #dataTable thead tr { background: linear-gradient(135deg, #4299e1, #38b2ac); color: #fff; }
+        #dataTable th { border: none !important; padding: 12px 10px; text-align: center; font-weight: 500; white-space: nowrap; font-size: 13px; }
+        #dataTable tbody tr { transition: all 0.3s ease; border-bottom: 1px solid #e8f4f8; }
+        #dataTable tbody tr:hover { background-color: #f7fafc; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+        #dataTable tbody td { border: none !important; padding: 12px 10px; text-align: center; vertical-align: middle; white-space: nowrap; font-size: 13px; }
+        .no-record { background-color: #fef2f2 !important; color: #dc3545 !important; font-weight: 600; border-radius: 6px; }
+        .loading { text-align: center; padding: 80px 0 !important; color: #4299e1; font-size: 20px !important; }
+        .loading i { font-size: 48px !important; margin-bottom: 20px !important; display: block; animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .no-data { text-align: center; padding: 60px 0; color: #718096; font-size: 16px; }
+        .no-data i { font-size: 48px; margin-bottom: 15px; display: block; color: #cbd5e0; }
+        .btn-group { margin-left: 30px; vertical-align: middle; display: inline-flex; gap: 10px; }
+        .hide { display: none !important; }
+        /* 分页样式 */
+        .page-bar { text-align: right; margin-top: 20px; user-select: none; }
+        .page-bar button { padding: 4px 12px; margin: 0 2px; border: 1px solid #e8f4f8; border-radius: 4px; background: #fff; cursor: pointer; transition: all 0.2s ease; }
+        .page-bar button:hover { background: #f7fafc; border-color: #4299e1; color: #4299e1; }
+        .page-bar button.active { background: #4299e1; color: #fff; border-color: #4299e1; }
+        .page-bar span { margin: 0 8px; line-height: 28px; }
+        /* 条数选择+搜索+总条数 容器 - 调整顺序：搜索在前，条数选择在后 */
+        .table-search-bar {
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        /* 显示条数选择样式 */
+        .page-size-select {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .page-size-select select {
+            width: 80px;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            box-shadow: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .page-size-select select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        /* 表格内搜索框样式 - 调整后放在前面 */
+        .table-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .table-search input {
+            width: 300px;
+            padding: 6px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            box-shadow: none;
+            transition: all 0.3s ease;
+        }
+        .table-search input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        .table-search label {
+            color: #4a5568;
+            font-weight: 500;
+            margin: 0;
+            font-size: 14px;
+        }
+        /* 数据总条数显示样式 */
+        .data-count {
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .data-count span {
+            color: #4299e1;
+            font-weight: 600;
+            margin: 0 4px;
+        }
+        /* 新老品号查询面板适配 */
+        .mapping-query-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        /* 领料单日期面板样式 */
+        .picking-date-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        /* 响应式适配 */
+        @media (max-width: 1200px) { 
+            .form-inline { flex-wrap: wrap; gap: 15px; } 
+            .btn-group { margin-left: 0; margin-top: 15px; width: 100%; justify-content: center; }
+            .mapping-query-group { gap: 15px; }
+        }
+        @media (max-width: 992px) { 
+            .page-bar { text-align: center; }
+            #dataTable th, #dataTable td { padding: 8px 6px; font-size: 12px; }
+            .table-search-bar { justify-content: flex-start; }
+            .table-search input { width: 100%; }
+            .mapping-query-group, .picking-date-panel { flex-direction: column; align-items: flex-start; }
+        }
+        /* 表格横向滚动适配（多字段业务） */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-title">
+            <h2><i class="fa fa-database"></i> 用友系统未补录信息总查询平台 <small> </small></h2>
+        </div>
+
+        <!-- 五标签业务布局：新增易飞用友入库差异数查询 -->
+        <div class="biz-tab" id="bizTab">
+            <div class="tab-item active" data-biz="purchase">
+                <i class="fa fa-shopping-cart" style="color: #4299e1;"></i> 进货单未补录查询
+            </div>
+            <div class="tab-item" data-biz="borrow">
+                <i class="fa fa-exchange" style="color: #9b59b6;"></i> VMI借入单未补录查询
+            </div>
+            <div class="tab-item" data-biz="mapping">
+                <i class="fa fa-link" style="color: #48bb78;"></i> 新老品号映射关系查询
+            </div>
+            <div class="tab-item" data-biz="picking">
+                <i class="fa fa-list-alt" style="color: #ed8936;"></i> 易飞领料汇总查询[工单维度]
+            </div>
+            <div class="tab-item" data-biz="diff">
+                <i class="fa fa-balance-scale" style="color: #e53e3e;"></i> 易飞用友入库差异数查询
+            </div>
+            <div class="tab-item" data-biz="diff_mo">
+                <i class="fa fa-balance-scale" style="color: #e53e3e;"></i> 易飞用友工单完工状态差异查询
+            </div>
+        </div>
+
+        <div class="common-query-panel">
+            <form class="form-inline" id="commonQueryForm">
+                <!-- 1. 进货单/VMI日期查询面板 -->
+                <div id="dateQueryPanel">
+                    <div class="form-group">
+                        <label><i class="fa fa-calendar" style="color: #9b59b6;"></i> 日期区间：</label>
+                        <input type="text" class="form-control" id="dateStart" placeholder="开始日期（默认当月1号）" readonly style="width: 140px; display: inline-block; margin-right: 10px;">
+                        <span style="color: #718096; font-weight: 500;">至</span>
+                        <input type="text" class="form-control" id="dateEnd" placeholder="结束日期（可选）" readonly style="width: 140px; display: inline-block; margin-left: 10px;">
+                    </div>
+                </div>
+
+                <!-- 2. 新老品号映射查询面板 -->
+                <div id="mappingQueryPanel" class="hide">
+                    <div class="mapping-query-group">
+                        <div class="form-group">
+                            <label><i class="fa fa-barcode" style="color: #48bb78;"></i> 老品号：</label>
+                            <input type="text" class="form-control" id="oldCode" name="old_code" placeholder="模糊匹配，可选（留空查所有）" maxlength="50" style="width: 180px;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa fa-qrcode" style="color: #48bb78;"></i> 新品号：</label>
+                            <input type="text" class="form-control" id="newCode" name="new_code" placeholder="模糊匹配，可选（留空查所有）" maxlength="50" style="width: 180px;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa fa-tags" style="color: #48bb78;"></i> 老规格：</label>
+                            <input type="text" class="form-control" id="oldSpec" name="old_spec" placeholder="模糊匹配，可选（留空查所有）" maxlength="100" style="width: 200px;">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa fa-tags" style="color: #48bb78;"></i> 新规格：</label>
+                            <input type="text" class="form-control" id="newSpec" name="new_spec" placeholder="模糊匹配，可选（留空查所有）" maxlength="100" style="width: 200px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 领料单日期查询面板 -->
+                <div id="pickingQueryPanel" class="hide">
+                    <div class="picking-date-panel">
+                        <div class="form-group">
+                            <label><i class="fa fa-calendar" style="color: #ed8936;"></i> 领料日期区间：</label>
+                            <input type="text" class="form-control" id="tc003Start" placeholder="开始日期（必填，YYYYMMDD）" readonly style="width: 140px; display: inline-block; margin-right: 10px;">
+                            <span style="color: #718096; font-weight: 500;">至</span>
+                            <input type="text" class="form-control" id="tc003End" placeholder="结束日期（可选）" readonly style="width: 140px; display: inline-block; margin-left: 10px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!--4.  易飞用友入库差异数查询面板（新增筛选按钮） -->
+<!-- <div id="diffQueryPanel" class="hide">
+    <div class="form-group">
+        <label><i class="fa fa-info-circle" style="color: #e53e3e;"></i> 筛选：</label>
+        <button type="button" class="btn btn-default btn-sm" id="filterDiffBtn" style="margin-left:10px;">
+            <i class="fa fa-filter"></i> 过滤差异数为0的数据
+        </button>
+        <span style="color: #4a5568; font-weight: 500; margin-left:10px;"></span>
+    </div>
+</div> -->
+<!-- 易飞用友入库差异数查询面板（新增日期筛选+筛选按钮） -->
+<div id="diffQueryPanel" class="hide">
+    <div class="diff-date-panel">
+        <div class="form-group">
+            <label><i class="fa fa-calendar" style="color: #e53e3e;"></i> 差异日期区间：</label>
+            <input type="text" class="form-control" id="diffDateStart" placeholder="开始日期（默认当月1号）" readonly style="width: 140px; display: inline-block; margin-right: 10px;">
+            <span style="color: #718096; font-weight: 500;">至</span>
+            <input type="text" class="form-control" id="diffDateEnd" placeholder="结束日期（可选）" readonly style="width: 140px; display: inline-block; margin-left: 10px;">
+        </div>
+        <div class="form-group" style="margin-left: 20px;">
+            <button type="button" class="btn btn-default btn-sm" id="filterDiffBtn">
+                <i class="fa fa-filter"></i> 过滤差异数为0的数据
+            </button>
+        </div>
+    </div>
+</div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" id="queryBtn"><i class="fa fa-search"></i> 查 询</button>
+                    <button type="reset" class="btn btn-default" id="resetBtn"><i class="fa fa-refresh"></i> 重 置</button>
+                    <button type="button" class="btn btn-export" id="exportBtn"><i class="fa fa-download"></i> 导出Excel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="common-data-panel">
+            <div class="loading" id="loadingTip"><i class="fa fa-spinner"></i><div>正在查询数据，请稍候...</div></div>
+            <div class="no-data" id="noDataTip"><i class="fa fa-folder-open-o"></i><div>暂无符合条件的数据</div><div style="font-size: 14px; margin-top: 8px; opacity: 0.8;">可尝试调整条件后重试</div></div>
+            
+            <!-- 公共功能区：调整顺序 - 表格内搜索在前，显示条数选择在后 -->
+            <div class="table-search-bar hide" id="tableSearchBar">
+                <div class="table-search">
+                    <label for="tableSearchInput"><i class="fa fa-search" style="color: #4299e1;"></i> 表格内搜索：</label>
+                    <input type="text" id="tableSearchInput" placeholder="输入关键词模糊匹配所有列">
+                </div>
+                <div class="page-size-select">
+                    显示
+                    <select id="pageSizeSelect">
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    条
+                </div>
+                <!-- <div class="data-count" id="dataCount">共 <span id="totalCountNum">0</span> 条数据</div> -->
+            </div>
+
+            <!-- 表格容器（支持横向滚动） -->
+            <div class="table-container hide" id="tableContainer">
+                <table id="dataTable">
+                    <thead id="tableThead"><tr></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <!-- 原生分页 -->
+            <div class="page-bar hide" id="pageBar"></div>
+        </div>
+    </div>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="laydate/laydate.js"></script>
+    <script src="js/xlsx.full.min.js"></script>
+
+    <script>
+        // 全局状态管理
+        var currentBiz = 'purchase';
+        var totalData = [];        // 当前渲染/过滤后的数据
+        var originTotalData = [];  // 原始接口返回数据
+        var pageSize = 20;         // 每页条数
+        var currentPage = 1;       // 当前页码
+
+        // 业务配置：新增易飞用友入库差异数（diff）配置
+        var bizConfig = {
+            purchase: {
+                title: '进货单未补录',
+                cols: ['供应商编号', '供应商名称', '易飞进货单号', '进货日期', '品号', '用友料号', '品名', '规格', '仓库', '验收数量'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/purchase_info',
+                paramsMap: { dateStart: 'pur_date_start', dateEnd: 'pur_date_end' },
+                exportName: '进货单未补录'
+            },
+            borrow: {
+                title: 'VMI借入单未补录',
+                cols: ['供应商编号', '供应商名称', '借入单号', '交易日期', '品号', '用友料号', '品名', '规格', '验收数量'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/borrow_info',
+                paramsMap: { dateStart: 'trade_date_start', dateEnd: 'trade_date_end' },
+                exportName: 'VMI借入单未补录'
+            },
+            mapping: {
+                title: '新老品号映射关系',
+                cols: ['新品号', '新品名', '新规格', '老品号', '老品名', '老规格'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/item_relation',
+                paramsMap: { oldCode: 'old_code', newCode: 'new_code', oldSpec: 'old_spec', newSpec: 'new_spec' },
+                exportName: '新老品号映射关系'
+            },
+            picking: {
+                title: '领料单查询',
+                cols: ['易飞工单','工单状态', '产品品号', '产品品名', '产品规格', '用友生产订单', '易飞品号', '名称', '规格', '用友料号', '易飞领料数量'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/yf_picking_info',
+                paramsMap: { tc003Start: 'tc003_start', tc003End: 'tc003_end' },
+                exportName: '领料单查询结果'
+            },
+            diff: {
+                title: '易飞用友入库差异数',
+                // 完全匹配接口返回的8个字段
+                cols: ['易飞产品号', '品名', '规格', '易飞入库数', '用友料号', '用友参考料号2', '用友入库数', '入库差异数(易飞-用友)'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/yf_u9c_diff_data2',
+                paramsMap: {diffDateStart: 'diff_date_start', diffDateEnd: 'diff_date_end'}, // 接口新增参数
+                exportName: '易飞用友入库差异数'
+            },
+            diff_mo: {
+                title: '易飞用友工单完工状态差异查询',
+                // 完全匹配接口返回的8个字段
+                cols: ['易飞工单','用友工单','易飞工单状态','用友工单状态','易飞工单入库数','用友工单入库数'],
+                apiUrl: 'http://192.168.1.22:5001/api/query/yf_u9c_mo_status_diff',
+                paramsMap: {}, // 接口新增参数
+                exportName: '易飞用友工单完工状态差异查询'
+            }
+        };
+
+        // 页面初始化
+        $(function() {
+            // 初始化所有日期选择器
+            initAllDatePickers();
+            renderTableHeader(currentBiz);
+            bindAllEvents();
+            bindPageSizeEvent();
+            queryData();
+        });
+
+        // 初始化所有日期选择器（进货/VMI/领料单）
+        function initAllDatePickers() {
+            // 进货/VMI日期选择器
+            laydate.render({ elem: '#dateStart', format: 'yyyyMMdd', trigger: 'click' });
+            laydate.render({ elem: '#dateEnd', format: 'yyyyMMdd', trigger: 'click' });
+            $('#dateStart').val(getMonthFirstDay());
+
+            // 领料单日期选择器
+            laydate.render({ elem: '#tc003Start', format: 'yyyyMMdd', trigger: 'click' });
+            laydate.render({ elem: '#tc003End', format: 'yyyyMMdd', trigger: 'click' });
+            $('#tc003Start').val(getMonthFirstDay());
+            // 差异数日期选择器
+             // 新增：差异数日期选择器
+    laydate.render({ elem: '#diffDateStart', format: 'yyyyMMdd', trigger: 'click' });
+    laydate.render({ elem: '#diffDateEnd', format: 'yyyyMMdd', trigger: 'click' });
+    $('#diffDateStart').val(getMonthFirstDay());
+        }
+
+        // 工具函数：获取当月第一天（YYYYMMDD）
+        function getMonthFirstDay() {
+            var now = new Date();
+            return now.getFullYear() + (now.getMonth() + 1).toString().padStart(2, '0') + '01';
+        }
+
+        // 渲染表头
+        function renderTableHeader(bizType) {
+            var cols = bizConfig[bizType].cols;
+            var $theadTr = $('#tableThead tr').empty();
+            cols.forEach(col => $theadTr.append(`<th>${col}</th>`));
+        }
+
+        // 绑定所有事件
+        function bindAllEvents() {
+            // 表格内搜索
+            initTableSearch();
+
+            // 业务标签切换
+            $('.tab-item').click(function() {
+                currentBiz = $(this).data('biz');
+                $(this).addClass('active').siblings().removeClass('active');
+                showLoading();
+
+                // 切换查询面板
+                $('#dateQueryPanel, #mappingQueryPanel, #pickingQueryPanel, #diffQueryPanel').addClass('hide');
+                if (currentBiz === 'purchase' || currentBiz === 'borrow') {
+                    $('#dateQueryPanel').removeClass('hide');
+                } else if (currentBiz === 'mapping') {
+                    $('#mappingQueryPanel').removeClass('hide');
+                } else if (currentBiz === 'picking') {
+                    $('#pickingQueryPanel').removeClass('hide');
+                } else if (currentBiz === 'diff') {
+                    $('#diffQueryPanel').removeClass('hide');
+                }
+
+                // 重置状态
+                totalData = [];
+                originTotalData = [];
+                pageSize = 20;
+                currentPage = 1;
+                $('#tableSearchInput').val('');
+                $('#pageSizeSelect').val(20);
+                resetCurrentBizQueryCondition();
+                renderTableHeader(currentBiz);
+                
+                setTimeout(() => {
+                    $('#tableContainer, #pageBar, #noDataTip, #tableSearchBar').addClass('hide');
+                }, 50);
+                queryData();
+            });
+
+            // 查询按钮 + 回车查询
+            $('#queryBtn').click(function() {
+                currentPage = 1;
+                queryData();
+            });
+            $('#commonQueryForm').keydown(function(e) {
+                if (e.keyCode === 13 && !$(e.target).is('input')) {
+                    queryData();
+                    e.preventDefault();
+                }
+            });
+
+            // 重置按钮
+            $('#resetBtn').click(function() {
+                showLoading();
+                resetCurrentBizQueryCondition();
+                $('#tableSearchInput').val('');
+                pageSize = 20;
+                currentPage = 1;
+                $('#pageSizeSelect').val(20);
+                setTimeout(queryData, 50);
+            });
+
+            // 导出Excel
+            $('#exportBtn').click(exportExcel);
+
+
+// 新增：差异数筛选按钮事件
+// 新增：差异数筛选按钮事件
+$('#filterDiffBtn').click(function() {
+    if (currentBiz !== 'diff') return; // 仅差异数查询生效
+    if (originTotalData.length === 0) {
+        alert('暂无数据可筛选！', 'info');
+        return;
+    }
+
+    // console.log('originTotalData before filter:', originTotalData);
+
+    // 过滤掉差异数为0的数据
+    totalData = originTotalData.filter(item => {
+        var diffValue = item['入库差异数(易飞-用友)'];
+        var numDiff = parseFloat(diffValue);
+        var isDiffZero = !isNaN(numDiff) && numDiff === 0;
+        return !isDiffZero;
+    });
+
+    // console.log('originTotalData after filter:', totalData);
+
+    currentPage = 1; // 重置页码
+    updateDataCount(totalData.length);
+    renderTableBody();
+    renderPageBar();
+    // 提示筛选结果
+    alert(`筛选完成！共过滤出 ${totalData.length} 条差异数非0的数据`, 'success');
+});
+}
+
+        // 重置当前业务查询条件（差异数无参数，无需重置）
+        function resetCurrentBizQueryCondition() {
+            if (currentBiz === 'purchase' || currentBiz === 'borrow') {
+                $('#dateStart').val(getMonthFirstDay());
+                $('#dateEnd').val('');
+            } else if (currentBiz === 'mapping') {
+                $('#oldCode').val('');
+                $('#newCode').val('');
+                $('#oldSpec').val('');
+                $('#newSpec').val('');
+            } else if (currentBiz === 'picking') {
+                $('#tc003Start').val(getMonthFirstDay());
+                $('#tc003End').val('');
+            }else if (currentBiz === 'diff') {
+                $('#diffDateStart').val(getMonthFirstDay());
+                $('#diffDateEnd').val('');
+            }
+        
+            // 新增：差异数查询重置时恢复全量数据
+    if (currentBiz === 'diff' && originTotalData.length > 0) {
+        totalData = [...originTotalData];
+        currentPage = 1;
+        updateDataCount(totalData.length);
+        renderTableBody();
+        renderPageBar();
+    }
+            
+        }
+
+        // 绑定条数选择事件
+        function bindPageSizeEvent() {
+            $('#pageSizeSelect').on('change', function() {
+                pageSize = parseInt($(this).val());
+                currentPage = 1;
+                renderTableBody();
+                renderPageBar();
+            });
+        }
+
+        // 核心查询函数（适配差异数无传参接口）
+        function queryData() {
+            var config = bizConfig[currentBiz];
+            var params = {};
+
+            // 构建查询参数（差异数无传参，params为空）
+            if (currentBiz === 'purchase' || currentBiz === 'borrow') {
+                params = {
+                    [config.paramsMap.dateStart]: $('#dateStart').val().trim(),
+                    [config.paramsMap.dateEnd]: $('#dateEnd').val().trim()
+                };
+            } else if (currentBiz === 'mapping') {
+                const oldCode = $('#oldCode').val().trim();
+                const newCode = $('#newCode').val().trim();
+                const oldSpec = $('#oldSpec').val().trim();
+                const newSpec = $('#newSpec').val().trim();
+                if (oldCode) params[config.paramsMap.oldCode] = oldCode;
+                if (newCode) params[config.paramsMap.newCode] = newCode;
+                if (oldSpec) params[config.paramsMap.oldSpec] = oldSpec;
+                if (newSpec) params[config.paramsMap.newSpec] = newSpec;
+            } else if (currentBiz === 'picking') {
+                // 领料单参数：开始日期必填
+                const tc003Start = $('#tc003Start').val().trim();
+                if (!tc003Start) {
+                    alert('领料开始日期不能为空！', 'error');
+                    hideAllStatus();
+                    return;
+                }
+                params = {
+                    [config.paramsMap.tc003Start]: tc003Start,
+                    [config.paramsMap.tc003End]: $('#tc003End').val().trim()
+                }                 ;
+            } else if (currentBiz === 'diff') {
+                // 差异数参数：开始日期必填
+                const diffDateStart = $('#diffDateStart').val().trim();
+                if (!diffDateStart) {
+                    alert('差异数开始日期不能为空！', 'error');
+                    hideAllStatus();
+                    return;
+                }
+                params = {
+                    [config.paramsMap.diffDateStart]: diffDateStart,
+                    [config.paramsMap.diffDateEnd]: $('#diffDateEnd').val().trim()
+                }               ;
+            }
+            // 差异数接口无传参，params保持空对象
+
+            // 发起请求
+            showLoading();
+            setTimeout(() => {
+                $('#tableContainer, #pageBar, #noDataTip, #tableSearchBar').addClass('hide');
+            }, 100);
+
+            $.ajax({
+                url: config.apiUrl,
+                type: 'GET',
+                data: params, // 差异数接口params为空，不传递任何参数
+                dataType: 'json',
+                timeout: 60000,
+                success: function(res) {
+                    hideAllStatus();
+                    if (res.code === 200 && res.data && res.data.length > 0) {
+                        originTotalData = [...res.data];
+                        totalData = [...originTotalData];
+                        updateDataCount(totalData.length);
+                        renderTableBody();
+                        renderPageBar();
+                        $('#tableContainer, #pageBar, #tableSearchBar').removeClass('hide');
+                    } else {
+                        showNoDataTip(res.msg || '暂无符合条件的数据');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    hideAllStatus();
+                    showNoDataTip('接口请求失败，请检查后端服务是否正常');
+                    alert(`接口请求失败！\n错误类型：${status}\n请检查192.168.1.22:5001服务是否启动`, 'error');
+                    console.error('AJAX请求失败：', status, error);
+                }
+            });
+        }
+
+        // 渲染表格体
+        function renderTableBody() {
+            var config = bizConfig[currentBiz];
+            var $tbody = $('#tableBody').empty();
+            var start = (currentPage - 1) * pageSize;
+            var pageData = totalData.slice(start, start + pageSize);
+
+            pageData.forEach(item => {
+                var $tr = $('<tr></tr>');
+                config.cols.forEach(col => {
+                    var value = item[col] ;
+                    if (value === 0 || value === '0') {
+                value = '0'; // 强制0显示为字符串0
+            } else if (value === null || value === undefined || value === '') {
+                value = '-';
+            }
+                    // 仅进货/VMI的用友料号空值标红
+                    if ((currentBiz === 'purchase' || currentBiz === 'borrow') && col === '用友料号' && value === '-') {
+                        $tr.append(`<td class="no-record">未补录</td>`);
+                    } else {
+                        $tr.append(`<td>${value}</td>`);
+                    }
+                });
+                $tbody.append($tr);
+            });
+        }
+
+        // 渲染分页
+        function renderPageBar() {
+            var $pageBar = $('#pageBar').empty();
+            var totalPage = Math.ceil(totalData.length / pageSize);
+            if (totalPage <= 1) return;
+
+            // 上一页
+            var prevBtn = $('<button></button>').text('上一页').click(function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTableBody();
+                    renderPageBar();
+                }
+            });
+            if (currentPage === 1) prevBtn.attr('disabled', true).css({ opacity: 0.5, cursor: 'not-allowed' });
+            $pageBar.append(prevBtn);
+
+            // 页码
+            var startPage = Math.max(1, currentPage - 2);
+            var endPage = Math.min(totalPage, startPage + 4);
+            for (var i = startPage; i <= endPage; i++) {
+                var pageBtn = $('<button></button>').text(i).click(function() {
+                    currentPage = parseInt($(this).text());
+                    renderTableBody();
+                    renderPageBar();
+                });
+                if (i === currentPage) pageBtn.addClass('active');
+                $pageBar.append(pageBtn);
+            }
+
+            // 下一页
+            var nextBtn = $('<button></button>').text('下一页').click(function() {
+                if (currentPage < totalPage) {
+                    currentPage++;
+                    renderTableBody();
+                    renderPageBar();
+                }
+            });
+            if (currentPage === totalPage) nextBtn.attr('disabled', true).css({ opacity: 0.5, cursor: 'not-allowed' });
+            $pageBar.append(nextBtn);
+
+            // 总数
+            $pageBar.append(`<span>共 ${totalData.length} 条 · 共 ${totalPage} 页</span>`);
+        }
+
+        // 表格内搜索
+        function initTableSearch() {
+            $('#tableSearchInput').on('keyup', function(e) {
+                if (e.keyCode === 13) e.preventDefault();
+                var keyword = $(this).val().trim().toLowerCase();
+                filterTableData(keyword);
+            });
+        }
+        function filterTableData(keyword) {
+            currentPage = 1;
+            if (!keyword) {
+                totalData = [...originTotalData];
+            } else {
+                totalData = originTotalData.filter(item => {
+                    return bizConfig[currentBiz].cols.some(col => {
+                        var value = (item[col] || '-').toString().toLowerCase();
+                        return value.includes(keyword);
+                    });
+                });
+            }
+            updateDataCount(totalData.length);
+            renderTableBody();
+            renderPageBar();
+            if (totalData.length === 0) {
+                $('#tableContainer, #pageBar').addClass('hide');
+                showNoDataTip('暂无匹配的搜索结果，请调整关键词重试');
+            } else {
+                $('#noDataTip').addClass('hide');
+                $('#tableContainer, #pageBar').removeClass('hide');
+            }
+        }
+
+        // 更新总条数
+        function updateDataCount(count) {
+            $('#totalCountNum').text(count);
+        }
+
+        // 导出Excel
+        function exportExcel() {
+            // 导出时用筛选后的totalData
+            if (totalData.length === 0) {
+                alert('暂无可导出的数据！', 'info');
+                return;
+            }
+
+            var config = bizConfig[currentBiz];
+            var excelHeader = config.cols;
+            var exportData = [excelHeader];
+
+            totalData.forEach(item => {
+                var row = [];
+                config.cols.forEach(col => {
+                    var value = item[col] || '-';
+                    row.push((currentBiz !== 'mapping' && col === '用友料号' && value === '-') ? '未补录' : value);
+                });
+                exportData.push(row);
+            });
+
+            var wb = XLSX.utils.book_new();
+            var ws = XLSX.utils.aoa_to_sheet(exportData);
+            // 适配长字段列宽
+            ws['!cols'] = excelHeader.map(col => {
+                var width = 12;
+                if (col.includes('规格')) width = 30;
+                else if (col.includes('品名') || col.includes('名称')) width = 20;
+                else if (col.includes('工单') || col.includes('订单')) width = 18;
+                else if (col.includes('差异数')) width = 15;
+                return { wch: width };
+            });
+            XLSX.utils.book_append_sheet(wb, ws, config.title);
+
+            // 生成文件名
+            var now = new Date();
+            var timeStr = `${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}`;
+            var fileName = `${config.exportName}_${timeStr}.xlsx`;
+
+            XLSX.writeFile(wb, fileName);
+            alert('数据导出成功！已保存到浏览器默认下载目录', 'success');
+        }
+
+        // 状态控制工具函数
+        function showLoading() { $('#loadingTip').removeClass('hide'); }
+        function showNoDataTip(customMsg) {
+            $('#noDataTip').removeClass('hide').html(`
+                <i class="fa fa-folder-open-o"></i>
+                <div>${customMsg || '暂无符合条件的数据'}</div>
+                <div style="font-size: 14px; margin-top: 8px; opacity: 0.8;">可尝试调整条件后重试</div>
+            `);
+        }
+        function hideAllStatus() {
+            $('#loadingTip, #noDataTip, #tableContainer, #pageBar, #tableSearchBar').addClass('hide');
+        }
+
+        // 自定义提示框
+        function alert(msg, type) {
+            type = type || 'info';
+            var iconMap = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            var colorMap = { success: '#48bb78', error: '#dc3545', info: '#17a2b8' };
+            var icon = iconMap[type];
+            var color = colorMap[type];
+
+            $('.custom-alert').remove();
+            var $alert = $(`<div class="custom-alert alert alert-dismissible fade in" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-left: 4px solid ${color}; box-shadow: 0 2px 10px rgba(0,0,0,0.1); background: #fff;"></div>`);
+            $alert.html(`<i class="fa ${icon}" style="color: ${color}; margin-right: 10px; font-size: 18px;"></i>${msg}<button type="button" class="close" data-dismiss="alert">&times;</button>`);
+            $('body').append($alert);
+            setTimeout(() => $alert.alert('close'), 3000);
+        }
+    </script>
+</body>
+</html>
